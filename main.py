@@ -15,7 +15,8 @@ from kivy.uix.image import AsyncImage
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
-from kivy.uix.videoplayer import VideoPlayer
+from jnius import autoclass, cast
+from android.runnable import run_on_ui_thread
 
 
 class DexVideo(App):
@@ -120,14 +121,33 @@ class DexVideo(App):
         self.em_segundo_plano(tarefa)
 
     def tocar(self, arq):
-        self.meio.clear_widgets()
-        self.player = VideoPlayer(source=str(arq), state="play")
-        self.meio.add_widget(self.player)
+        self.player = True
+        self.mostrar(str(arq))
+
+    @run_on_ui_thread
+    def mostrar(self, caminho):
+        tela = autoclass("org.kivy.android.PythonActivity").mActivity
+        v = autoclass("android.widget.VideoView")(tela)
+        barra = autoclass("android.widget.MediaController")(tela)
+        v.setZOrderOnTop(True)
+        v.setFocusable(False)
+        barra.setAnchorView(v)
+        v.setMediaController(barra)
+        v.setVideoPath(caminho)
+        Medida = autoclass("android.widget.FrameLayout$LayoutParams")
+        tela.addContentView(v, Medida(-1, -2, 17))
+        v.start()
+        self.video = v
 
     def fechar_player(self):
         if self.player:
-            self.player.state = "stop"
             self.player = None
+            self.esconder()
+
+    @run_on_ui_thread
+    def esconder(self):
+        self.video.stopPlayback()
+        cast("android.view.ViewGroup", self.video.getParent()).removeView(self.video)
 
     def voltar(self, janela, tecla, *a):
         if tecla == 27 and self.player:

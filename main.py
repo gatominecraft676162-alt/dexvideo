@@ -1,4 +1,5 @@
-import os, threading
+import os, sys, threading
+sys.stdout = sys.stderr = open(os.devnull, "w")
 from pathlib import Path
 
 import certifi
@@ -29,9 +30,11 @@ class DexVideo(App):
 
         raiz = BoxLayout(orientation="vertical")
         topo = BoxLayout(size_hint_y=None, height=dp(52), padding=dp(4), spacing=dp(4))
-        topo.add_widget(Label(text="[color=ff0033]▶[/color] [b]DexVideo[/b]",
+        topo.add_widget(Label(text="[b][color=ff0033]Dex[/color]Video[/b]",
                               markup=True, size_hint_x=.45))
-        self.busca = TextInput(hint_text="Pesquisar", multiline=False)
+        self.busca = TextInput(hint_text="Pesquisar", multiline=False,
+            background_normal="", background_active="", padding=[dp(12), dp(12)],
+            background_color=(.15, .15, .15, 1), foreground_color=(1, 1, 1, 1))
         self.busca.bind(on_text_validate=lambda *a: self.pesquisar())
         topo.add_widget(self.busca)
         raiz.add_widget(topo)
@@ -43,7 +46,7 @@ class DexVideo(App):
 
         abas = BoxLayout(size_hint_y=None, height=dp(56))
         for nome, aba in (("Início", "inicio"), ("Shorts", "shorts"), ("Biblioteca", "biblioteca")):
-            abas.add_widget(Button(text=nome, background_color=(.3, .3, .3, 1),
+            abas.add_widget(Button(text=nome, background_normal="", background_color=(.13, .13, .13, 1),
                                    on_release=lambda b, a=aba: self.abrir(a)))
         raiz.add_widget(abas)
         self.resultados = []
@@ -66,7 +69,7 @@ class DexVideo(App):
                     continue
                 lista.add_widget(AsyncImage(
                     source=f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg",
-                    size_hint_y=None, height=Window.width * 9 / 16))
+                    size_hint_y=None, height=Window.width * 9 / 16, fit_mode="contain"))
                 lista.add_widget(self.botao(v["title"], lambda i=v["id"]: self.baixar(i)))
         if not lista.children:
             lista.add_widget(self.botao("Nada aqui ainda. Pesquise um vídeo.", self.busca_foco))
@@ -79,7 +82,7 @@ class DexVideo(App):
 
     def botao(self, texto, acao):
         b = Button(text=texto, size_hint_y=None, height=dp(64), halign="left",
-                   valign="middle", background_color=(.2, .2, .2, 1))
+                   valign="middle", background_normal="", background_color=(.06, .06, .06, 1))
         b.bind(size=lambda w, s: setattr(w, "text_size", (s[0] - dp(16), s[1])),
                on_release=lambda w: acao())
         return b

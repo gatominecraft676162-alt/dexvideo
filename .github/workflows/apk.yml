@@ -14,7 +14,11 @@ jobs:
           java-version: '17'
       - run: sudo apt-get update && sudo apt-get install -y zip unzip autoconf automake autopoint gettext libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
       - run: pip install buildozer "cython<3.1" setuptools
-      - run: buildozer android debug
+      - run: |
+          buildozer android debug || true
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0"
+          buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: apk
